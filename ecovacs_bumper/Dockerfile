@@ -13,7 +13,7 @@ RUN apk add --no-cache \
     python3 py3-pip py3-virtualenv \
     git bash jq \
     build-base linux-headers \
-    libffi-dev openssl-dev
+    libffi-dev openssl-dev openssl
 
 # --- Clone (cache-bust con BUILD_VERSION) ---
 RUN echo "Cache bust -> BUILD_VERSION=${BUILD_VERSION} ARCH=${BUILD_ARCH}" \
@@ -230,14 +230,6 @@ class _NoCertVerifyClient(MQTTClient):  # type:ignore[misc]
             raise ConnectException(str(e)) from e
 PY
 
-# --- VERIFICA BUILD: stampa righe chiave dei file patchati (le vedrai nel log di build) ---
-RUN echo "=== proxy.py head ===" \
- && sed -n '1,80p' /opt/bumper/bumper/mqtt/proxy.py \
- && echo "=== grep ProtocolHandler ===" \
- && grep -n "ProtocolHandler" /opt/bumper/bumper/mqtt/proxy.py \
- && echo "=== __init__.py grep mqtt_helperbot.disconnect ===" \
- && grep -n "mqtt_helperbot.disconnect" -n /opt/bumper/bumper/__init__.py || true
-
 # --- venv + deps ---
 RUN python3 -m venv /opt/venv \
  && /opt/venv/bin/pip install --no-cache-dir --upgrade pip wheel \
@@ -257,6 +249,3 @@ RUN sed -i 's/\r$//' /run.sh 2>/dev/null || true \
 # IMPORTANTISSIMO: override dell'ENTRYPOINT della base image (s6 /init)
 ENTRYPOINT ["/run.sh"]
 CMD []
-
-RUN echo "=== IMAGE CONFIG /ENTRYPOINT/CMD) === " \
- && cat /proc/1/cmdline || true
