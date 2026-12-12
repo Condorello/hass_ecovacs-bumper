@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Fix: Bumper crashed on start with `ModuleNotFoundError: No module named 'passlib'`. Bumper imports `passlib` directly but does not list it in its requirements, and recent `amqtt` versions no longer install it. It is now installed explicitly.
+- The expired-certificate warning no longer states that robots cannot connect, and now says how to renew the certificate.
+
 ## 0.3.1
 
 - Fix: the image failed to build on current Home Assistant Supervisor versions with `base name (${BUILD_FROM}) should not be blank`. The Supervisor no longer passes `BUILD_FROM` (`build.yaml` is deprecated), so the Dockerfile now sets the base image itself (`ghcr.io/home-assistant/base:latest`). A `BUILD_FROM` passed in by older Supervisors is still honoured.

@@ -294,7 +294,7 @@ fi
 # Warn (without stopping) when the server certificate is expired or close to expiring
 if command -v openssl >/dev/null 2>&1; then
   if ! openssl x509 -checkend 0 -noout -in "${SRV_CRT}" >/dev/null 2>&1; then
-    log "WARNING: the server certificate ${SRV_CRT} has expired: robots will not be able to connect. Delete bumper.crt and bumper.key to have new ones generated"
+    log "WARNING: the server certificate ${SRV_CRT} has expired: clients that check the certificate validity may refuse to connect. To renew it, delete bumper.crt and bumper.key (ca.crt and ca.key must stay) and restart the add-on"
   elif ! openssl x509 -checkend $((30 * 24 * 3600)) -noout -in "${SRV_CRT}" >/dev/null 2>&1; then
     log "WARNING: the server certificate ${SRV_CRT} expires in less than 30 days"
   fi

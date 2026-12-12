@@ -236,7 +236,10 @@ PY
 RUN python3 -m venv /opt/venv \
  && /opt/venv/bin/pip install --no-cache-dir --upgrade pip wheel \
  && /opt/venv/bin/pip install --no-cache-dir "setuptools<81" \
- && /opt/venv/bin/pip install --no-cache-dir -r /opt/bumper/requirements.txt
+ && /opt/venv/bin/pip install --no-cache-dir -r /opt/bumper/requirements.txt \
+ && /opt/venv/bin/pip install --no-cache-dir "passlib>=1.7.4"
+# passlib: importato direttamente da bumper/mqtt/server.py ma assente da requirements.txt.
+# Prima arrivava come dipendenza di amqtt; le versioni recenti di amqtt non lo includono piu'.
 
 ENV PATH="/opt/venv/bin:${PATH}"
 WORKDIR /opt/bumper

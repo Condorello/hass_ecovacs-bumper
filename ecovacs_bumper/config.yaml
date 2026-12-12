@@ -1,5 +1,5 @@
 name: "Ecovacs Bumper"
-version: "0.3.1"
+version: "0.3.2"
 slug: "ecovacs_bumper"
 description: "Local backend (Bumper) to control Ecovacs robots without the Ecovacs cloud"
 url: "https://github.com/Condorello/hass_ecovacs-bumper"
