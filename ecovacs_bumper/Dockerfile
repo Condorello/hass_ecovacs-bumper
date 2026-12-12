@@ -1,4 +1,6 @@
-ARG BUILD_FROM
+# Dal 2026 il Supervisor non passa piu' BUILD_FROM (build.yaml e' deprecato): l'immagine base
+# va indicata nel Dockerfile. Se BUILD_FROM viene passato (Supervisor vecchi) ha la precedenza.
+ARG BUILD_FROM=ghcr.io/home-assistant/base:latest
 FROM ${BUILD_FROM}
 
 ARG BUILD_VERSION

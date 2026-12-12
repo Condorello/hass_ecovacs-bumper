@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Fix: the image failed to build on current Home Assistant Supervisor versions with `base name (${BUILD_FROM}) should not be blank`. The Supervisor no longer passes `BUILD_FROM` (`build.yaml` is deprecated), so the Dockerfile now sets the base image itself (`ghcr.io/home-assistant/base:latest`). A `BUILD_FROM` passed in by older Supervisors is still honoured.
+
 ## 0.3.0
 
 - Certificates, database and logs are now stored in the Home Assistant configuration folder, in `/config/ecovacs_bumper/` (`certs`, `data`, `logs`), instead of `/addon_configs/ecovacs_bumper/`. The add-on now maps `homeassistant_config` (mounted at `/homeassistant`).
