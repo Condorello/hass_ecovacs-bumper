@@ -10,17 +10,7 @@ configuration:
       Indirizzo IPv4 su cui ascoltano i server di Bumper. Lascia 0.0.0.0 per ascoltare su tutte le interfacce.
   debug:
     name: Debug
-    description: Abilita i log di debug dettagliati.
-  log_to_stdout:
-    name: Log nel registro dell'add-on
-    description: >-
-      Mostra i log di Bumper nella scheda Log dell'add-on. Se disattivato, i log vengono scritti
-      su file in /config/ecovacs_bumper/logs.
-  generate_certs:
-    name: Genera certificati
-    description: >-
-      Se ca.crt, bumper.crt o bumper.key mancano in /config/ecovacs_bumper/certs, li genera
-      all'avvio. I file esistenti non vengono mai sovrascritti.
+    description: Abilita i log di debug dettagliati nella scheda Log dell'add-on.
   proxy_mqtt:
     name: Proxy MQTT (sperimentale)
     description: Inoltra il traffico MQTT anche ai server Ecovacs ufficiali. Lascia disattivato se non ti serve.
@@ -29,6 +19,6 @@ configuration:
     description: Inoltra le richieste web anche ai server Ecovacs ufficiali. Lascia disattivato se non ti serve.
 network:
   8883/tcp: Bumper MQTT su TLS
-  5223/tcp: Bumper XMPP
-  8007/tcp: Bumper ConfServer (interfaccia web)
-  443/tcp: Bumper HTTPS (opzionale)
+  5223/tcp: Bumper XMPP su TLS
+  8007/tcp: Bumper server web (HTTP, usato dall'integrazione di Home Assistant)
+  443/tcp: Bumper server web (HTTPS, usato da robot e app Ecovacs). Pubblicato di default su 8443, vedi la documentazione

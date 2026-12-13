@@ -1,13 +1,14 @@
 # Ecovacs Bumper
 
-This add-on runs [Bumper](https://github.com/bmartin5692/bumper), a local replacement for the Ecovacs cloud, so that Ecovacs robots can be controlled from Home Assistant without leaving your network.
+This add-on runs [Bumper](https://github.com/DeebotUniverse/bumper) (the actively maintained DeebotUniverse fork), a local replacement for the Ecovacs cloud, so that Ecovacs robots can be controlled from Home Assistant without leaving your network.
 
 ## Quick start
 
 1. **Set `announce_ip`** in the add-on Configuration tab to the local IP address of Home Assistant. This is the only required option. The robots are told to connect to this address.
-2. **Start the add-on.** On the first start the certificates are generated automatically (see below). The add-on log shows what it is doing.
-3. **Redirect the Ecovacs domains to Home Assistant** in your DNS (see below).
-4. **Add the Ecovacs integration** in Home Assistant, choosing the self-hosted option (see below).
+2. **Decide how port 443 reaches the add-on** (see *Port 443 and 8443*). The add-on publishes the HTTPS port on 8443, but the Ecovacs app and robots use 443.
+3. **Start the add-on.** On the first start the certificates are generated automatically (see below). The add-on log shows what it is doing.
+4. **Redirect the Ecovacs domains to Home Assistant** in your DNS (see below).
+5. **Trust the CA certificate** on the device running the Ecovacs app (see below), and add the Ecovacs integration in Home Assistant (see below).
 
 ## Options
 
@@ -15,9 +16,7 @@ This add-on runs [Bumper](https://github.com/bmartin5692/bumper), a local replac
 | --- | --- | --- |
 | `announce_ip` | _(empty)_ | Local IPv4 address of Home Assistant. Required. Cannot be `0.0.0.0`. |
 | `listen` | `0.0.0.0` | IPv4 address the servers listen on. |
-| `debug` | `false` | Verbose debug logging. |
-| `log_to_stdout` | `true` | Show logs in the add-on Log tab. When off, logs are written to `/config/ecovacs_bumper/logs`. |
-| `generate_certs` | `true` | Generate any missing certificate on start. Existing files are never overwritten. |
+| `debug` | `false` | Debug log level (add-on Log tab). |
 | `proxy_mqtt` | `false` | Experimental. Also forward MQTT traffic to the official Ecovacs servers. |
 | `proxy_web` | `false` | Experimental. Also forward web requests to the official Ecovacs servers. |
 
@@ -25,10 +24,22 @@ This add-on runs [Bumper](https://github.com/bmartin5692/bumper), a local replac
 
 | Port | Purpose |
 | --- | --- |
+| 8443/tcp | Web server over HTTPS (port 443 inside the add-on). Published on **8443** by default because 443 is usually used by another service on the Home Assistant host. The Ecovacs app and robots call the Ecovacs domains on port 443, so read *Port 443 and 8443* below. |
 | 8883/tcp | MQTT over TLS. The robots use this port, do not change it. |
-| 5223/tcp | XMPP. The robots use this port, do not change it. |
-| 8007/tcp | Bumper ConfServer (web GUI), also used by the Home Assistant integration. |
-| 443/tcp → 8443 | HTTPS, optional. It is published on 8443 by default because 443 is usually taken by Home Assistant. You can change the mapping in the add-on Network section. |
+| 5223/tcp | XMPP over TLS. The robots use this port, do not change it. |
+| 8007/tcp | Web server over HTTP: web interface and the address used by the Home Assistant integration. |
+
+## Port 443 and 8443
+
+The web server answers HTTPS on port 443 inside the add-on, published on host port **8443** by default so that the add-on starts even when something else (a reverse proxy add-on, for example) already uses 443. The host port can be changed in the add-on *Network* section.
+
+The Ecovacs app and the robots, however, always call the redirected Ecovacs domains on port **443**, and DNS cannot change the port. So whatever the domains resolve to must answer on 443 and pass the traffic to this add-on. Pick one:
+
+1. **443 is free on the Home Assistant host.** In the add-on *Network* section set the HTTPS port to 443, then restart. Nothing else is needed.
+2. **443 is used on the Home Assistant host.** Point the Ecovacs domains in DNS to another machine (or a container with its own IP) that listens on 443 and forwards the raw TCP connection to `<announce_ip>:8443`, for example with the `stream` module of nginx or with HAProxy in TCP mode. Do not terminate TLS there: Bumper must present its own certificate.
+3. **A firewall or router that can redirect ports.** A destination NAT rule that sends `<announce_ip>:443` to `<announce_ip>:8443` for the robots and phones works too, but it also hides whatever uses 443 on that IP for those devices.
+
+Port 8007 (HTTP) is independent of this: the Home Assistant integration only uses 8007 and 8883. According to Bumper's documentation, older robots look up their servers through `lbo.ecovacs.net:8007`. This part comes from reading Bumper's documentation and code, it has not been tested with a real robot.
 
 ## Files
 
@@ -36,31 +47,30 @@ Everything is stored in the Home Assistant configuration folder, in the `ecovacs
 
 | Path | Content |
 | --- | --- |
-| `certs/` | `ca.crt`, `bumper.crt`, `bumper.key` (and `ca.key` when generated by the add-on) |
+| `certs/` | `ca.crt`, `ca.key`, `ca.pem`, `bumper.crt`, `bumper.key` |
 | `data/` | Bumper database (registered robots and clients) |
-| `logs/` | Log files, only when `log_to_stdout` is off |
 
-The add-on needs write access to the whole Home Assistant configuration folder (that is how Home Assistant maps it), but it only touches the `ecovacs_bumper` subfolder. Note that the folder also contains your private keys, so keep it out of public backups and repositories.
+Logs are written to the add-on Log tab only. The add-on needs write access to the whole Home Assistant configuration folder (that is how Home Assistant maps it), but it only touches the `ecovacs_bumper` subfolder. The folder contains your private keys, so keep it out of public backups and repositories.
 
-**Upgrading from 0.2.0 or earlier.** Those versions stored the files in `/addon_configs/ecovacs_bumper/`. On the first start of 0.3.0 the `certs` and `data` folders are copied to the new location, if the new one is empty. The old files are left untouched, so you can delete them once everything works. After that you can also remove the read-only `all_addon_configs` entry from `map` in `config.yaml`, which is only used for this copy.
+**Upgrading from 0.3.x.** Version 0.4.0 switched to a different Bumper, with a different certificate type and database. On the first start the old `certs`, `data` and `logs` folders are renamed to `certs.old-<date>`, `data.old-<date>` and `logs.old-<date>` (nothing is deleted, so you can remove them when you no longer need them) and Bumper starts clean. The robots must be connected again, and the new CA must be trusted again on your devices.
 
 ## Certificates
 
-Bumper needs a CA certificate and a server certificate in `certs/`.
+When `ca.crt`, `bumper.crt` or `bumper.key` are missing in `certs/`, Bumper creates a new CA (valid about 18 years) and a server certificate (valid 666 days). If you put your own three files there before the first start, they are used as they are.
 
-- **Automatic (default).** If `ca.crt`, `bumper.crt` or `bumper.key` are missing and `generate_certs` is on, the add-on creates a CA (valid 10 years) and a server certificate (valid 825 days) with the Ecovacs domains as Subject Alternative Names, following Bumper's [Create Certs](https://bumper.readthedocs.io/en/latest/Create_Certs/) procedure. Generating 4096-bit keys can take a while on slow hardware. The CA private key (`ca.key`) is kept so the server certificate can be renewed.
-- **Your own.** Put `ca.crt`, `bumper.crt` and `bumper.key` in `certs/` before starting. They are used as they are.
-- **Renewal.** The log shows a warning when the server certificate has expired or expires within 30 days. To renew a generated certificate, delete `bumper.crt` and `bumper.key` (keep `ca.crt` and `ca.key`) and restart the add-on.
-
-Import `ca.crt` on any device that must trust Bumper, for example the phone running the Ecovacs app.
+- **Trust the CA.** Import `certs/ca.crt` on the devices that must trust Bumper, such as the phone running the Ecovacs app. Bumper's own [mobile app guide](https://github.com/DeebotUniverse/bumper/blob/main/docs/usage/mobile_app.md) lists the steps for iOS and Android (recent Android versions need extra steps).
+- **Renewal.** The log shows a warning when the server certificate has expired or expires within 30 days. To renew it, stop the add-on, empty the `certs/` folder and start it again. This creates a **new CA**, so import `ca.crt` again on your devices.
 
 ## DNS
 
-The robots find the servers by name, so the Ecovacs domains must resolve to the IP address of Home Assistant. The preferred approach in Bumper's [DNS Setup](https://bumper.readthedocs.io/en/latest/DNS_Setup/) is to override these three domains in your DNS server (dnsmasq, Pi-hole, router):
+The robots find the servers by name, so the Ecovacs domains must resolve to the IP address of Home Assistant. In your DNS server (dnsmasq, Pi-hole, router, Unbound) override these domains and all their subdomains:
 
+- `ecouser.com`
 - `ecouser.net`
 - `ecovacs.com`
 - `ecovacs.net`
+
+See Bumper's [DNS configuration](https://github.com/DeebotUniverse/bumper/blob/main/docs/getting_started/dns.md) for examples.
 
 ## Home Assistant integration
 
@@ -75,8 +85,8 @@ When adding the [Ecovacs integration](https://www.home-assistant.io/integrations
 
 ## Troubleshooting
 
-- **The add-on stops right after starting.** Read the last line of the log: it names the missing or invalid option or certificate.
-- **The robot does not connect.** Check that the Ecovacs domains resolve to the Home Assistant IP from the robot's network, that `announce_ip` is correct, and that ports 8883 and 5223 are not blocked.
+- **The add-on stops right after starting.** Read the last line of the log: it names the missing or invalid option. If the message says that host port 8443 is already in use, change the HTTPS port in the add-on *Network* section.
+- **The robot does not connect.** Check that the Ecovacs domains resolve to the Home Assistant IP from the robot's network, that `announce_ip` is correct, that ports 8883 and 5223 are not blocked, and that 443 reaches the add-on (see *Port 443 and 8443*).
 - **Need more detail.** Turn on `debug` and restart.
 
-More documentation is available in the [Bumper docs](https://bumper.readthedocs.io/).
+More documentation is available in the [Bumper docs](https://github.com/DeebotUniverse/bumper/tree/main/docs).

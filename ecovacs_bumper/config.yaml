@@ -1,30 +1,23 @@
 name: "Ecovacs Bumper"
-version: "0.3.2"
+version: "0.4.1"
 slug: "ecovacs_bumper"
-description: "Local backend (Bumper) to control Ecovacs robots without the Ecovacs cloud"
+description: "Local backend (Bumper, DeebotUniverse fork) to control Ecovacs robots without the Ecovacs cloud"
 url: "https://github.com/Condorello/hass_ecovacs-bumper"
 arch:
   - aarch64
   - amd64
-  - armv7
 startup: application
 boot: auto
 
 map:
-  # Home Assistant config folder, mounted at /homeassistant: certs, data and logs live in /homeassistant/ecovacs_bumper
+  # Home Assistant config folder, mounted at /homeassistant: certs and data live in /homeassistant/ecovacs_bumper
   - type: homeassistant_config
     read_only: false
-  # Read-only, only to copy the files of versions <= 0.2.0 to the new location on first start.
-  # Can be removed once migrated.
-  - type: all_addon_configs
-    read_only: true
 
 options:
   announce_ip: ""
   listen: "0.0.0.0"
   debug: false
-  log_to_stdout: true
-  generate_certs: true
   proxy_mqtt: false
   proxy_web: false
 
@@ -32,8 +25,6 @@ schema:
   announce_ip: str
   listen: str
   debug: bool
-  log_to_stdout: bool
-  generate_certs: bool
   proxy_mqtt: bool
   proxy_web: bool
 
@@ -45,6 +36,6 @@ ports:
 
 ports_description:
   8883/tcp: "Bumper MQTT over TLS"
-  5223/tcp: "Bumper XMPP"
-  8007/tcp: "Bumper ConfServer (Web Gui)"
-  443/tcp: "Bumper HTTPS (opzionale)"
+  5223/tcp: "Bumper XMPP over TLS"
+  8007/tcp: "Bumper web server (HTTP, used by the Home Assistant integration)"
+  443/tcp: "Bumper web server (HTTPS, used by robots and the Ecovacs app). Published on 8443 by default, see the documentation"
