@@ -1,5 +1,5 @@
 name: "Ecovacs Bumper"
-version: "0.4.1"
+version: "0.4.2"
 slug: "ecovacs_bumper"
 description: "Local backend (Bumper, DeebotUniverse fork) to control Ecovacs robots without the Ecovacs cloud"
 url: "https://github.com/Condorello/hass_ecovacs-bumper"
@@ -18,6 +18,8 @@ options:
   announce_ip: ""
   listen: "0.0.0.0"
   debug: false
+  cert_key_type: "rsa"
+  legacy_tls: false
   proxy_mqtt: false
   proxy_web: false
 
@@ -25,6 +27,8 @@ schema:
   announce_ip: str
   listen: str
   debug: bool
+  cert_key_type: list(rsa|ec)
+  legacy_tls: bool
   proxy_mqtt: bool
   proxy_web: bool
 
@@ -32,10 +36,10 @@ ports:
   8883/tcp: 8883
   5223/tcp: 5223
   8007/tcp: 8007
-  443/tcp: 8443
+  443/tcp: 443
 
 ports_description:
   8883/tcp: "Bumper MQTT over TLS"
   5223/tcp: "Bumper XMPP over TLS"
   8007/tcp: "Bumper web server (HTTP, used by the Home Assistant integration)"
-  443/tcp: "Bumper web server (HTTPS, used by robots and the Ecovacs app). Published on 8443 by default, see the documentation"
+  443/tcp: "Bumper HTTPS and MQTT over TLS, shared by server name (robots and the Ecovacs app). Must stay 443"

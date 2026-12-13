@@ -21,8 +21,10 @@ Certificates and the local database are kept in the Home Assistant configuration
 /config/ecovacs_bumper/data
 ```
 
-On first start Bumper generates the certificates by itself. You can also put your own `ca.crt`, `bumper.crt` and `bumper.key` in the `certs` directory before starting.
+On first start Bumper generates the certificates by itself (RSA by default, option `cert_key_type`). You can also put your own `ca.crt`, `bumper.crt` and `bumper.key` in the `certs` directory before starting.
 
-**Upgrading from 0.3.x:** the old certificates and database are set aside (renamed, not deleted), and the robots must be connected again. The HTTPS port is published on 8443 by default: see "Port 443 and 8443" in the documentation to make port 443 reach it.
+Port 443 is shared by HTTPS and MQTT over TLS: a small router inside the add-on sends each connection to the right Bumper server by server name. If a robot fails with `NO_SHARED_CIPHER`, see "Connection problems" in the documentation (`legacy_tls` option).
+
+**Upgrading from 0.3.x:** the old certificates and database are set aside (renamed, not deleted), and the robots must be connected again. Port 443 of Home Assistant must be free (see "Port 443" in the documentation).
 
 See [`ecovacs_bumper/DOCS.md`](ecovacs_bumper/DOCS.md) for all the options, the DNS setup and how to connect the Home Assistant Ecovacs integration, and [`ecovacs_bumper/CHANGELOG.md`](ecovacs_bumper/CHANGELOG.md) for the changes.

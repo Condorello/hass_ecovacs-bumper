@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2
+
+- **Fix: robots that speak MQTT over TLS on port 443 were rejected** (`BadHttpMethod ... b'\x10\\\x00\x04MQTT'` in the log). Port 443 is now served by a small SNI router built into the add-on (`sni_router.py`, Python standard library only). It reads the server name of each TLS connection without decrypting it and forwards it to Bumper's web server (now on the internal port 8443) or to the MQTT broker (8883), like Bumper's own `nginx.conf`. It stops together with Bumper: if either ends, the add-on exits so the Supervisor restarts it.
+- New option `cert_key_type` (`rsa` default, or `ec`). 0.4.0 and 0.4.1 generated EC certificates, which only allow ECDSA cipher suites, and the robot failed with `SSL: NO_SHARED_CIPHER`. RSA is what the old Bumper used. The token signature algorithm follows the key type (RS256 / ES256). An existing certificate of the other type is moved to `certs.old-<date>` and a new CA is created, so import `ca.crt` again.
+- New option `legacy_tls` (default off): also accepts old SHA-1 and non-forward-secret cipher suites from clients, for robots that still fail with `NO_SHARED_CIPHER`. TLS 1.0 and 1.1 stay disabled.
+- With `debug` on, the log shows for each connection on 443 the server name, the routing decision and the TLS versions and ciphers offered by the client.
+- The HTTPS port is published on host port 443 again (as in 0.4.0), matching Bumper's own Docker setup (443, 5223, 8007, 8883).
+- DOCS: new sections *Port 443* (how the router works, what to do when another service uses 443) and *Connection problems*.
+
 ## 0.4.1
 
 - The HTTPS port is published on host port 8443 again by default (443 inside the add-on), so the add-on starts even when another service uses 443. The port can still be changed in the add-on *Network* section.

@@ -11,6 +11,16 @@ configuration:
   debug:
     name: Debug
     description: Abilita i log di debug dettagliati nella scheda Log dell'add-on.
+  cert_key_type:
+    name: Tipo di chiave dei certificati
+    description: >-
+      Tipo di chiave dei certificati generati da Bumper. RSA funziona con la gamma piu' ampia di robot.
+      Cambiandolo, i certificati esistenti vengono messi da parte e ne vengono generati di nuovi: reimporta ca.crt sui tuoi dispositivi.
+  legacy_tls:
+    name: Cifrature TLS vecchie
+    description: >-
+      Accetta le suite TLS 1.2 piu' vecchie (SHA-1, scambio di chiavi RSA) che Python disattiva di default.
+      Attivalo solo se nel log compaiono errori NO_SHARED_CIPHER da un robot.
   proxy_mqtt:
     name: Proxy MQTT (sperimentale)
     description: Inoltra il traffico MQTT anche ai server Ecovacs ufficiali. Lascia disattivato se non ti serve.
@@ -21,4 +31,4 @@ network:
   8883/tcp: Bumper MQTT su TLS
   5223/tcp: Bumper XMPP su TLS
   8007/tcp: Bumper server web (HTTP, usato dall'integrazione di Home Assistant)
-  443/tcp: Bumper server web (HTTPS, usato da robot e app Ecovacs). Pubblicato di default su 8443, vedi la documentazione
+  443/tcp: Bumper HTTPS e MQTT su TLS, condivisi in base al nome del server (robot e app Ecovacs). Deve restare 443
